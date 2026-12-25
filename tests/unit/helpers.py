@@ -28,7 +28,7 @@ def make_config(**changes: Any) -> Config:
         min_nodes=0,
         max_nodes=5,
         node_template=TEMPLATE,
-        k3d=K3dConfig(cluster="demo"),
+        k3d=K3dConfig(cluster='demo'),
         scale_up_cooldown=30,
         scale_down_cooldown=60,
         unneeded_time=100,
@@ -38,14 +38,15 @@ def make_config(**changes: Any) -> Config:
     return replace(config, **changes)
 
 
-def make_pod(name: str, cpu: int = 100, memory: int = 0, **changes: Any) -> Pod:
+def make_pod(
+        name: str, cpu: int = 100, memory: int = 0, **changes: Any) -> Pod:
     pod = Pod(
-        namespace="default",
+        namespace='default',
         name=name,
-        uid=f"uid-{name}",
+        uid=f'uid-{name}',
         request=Resources(cpu, memory, 1),
-        owner_kind="ReplicaSet",
-        owner_uid="uid-replicaset",
+        owner_kind='ReplicaSet',
+        owner_uid='uid-replicaset',
     )
     return replace(pod, **changes)
 
@@ -54,21 +55,33 @@ def pending(name: str, cpu: int = 100, memory: int = 0, **changes: Any) -> Pod:
     return make_pod(name, cpu, memory, unschedulable=True, **changes)
 
 
-def running(name: str, node: str, cpu: int = 100, memory: int = 0, **changes: Any) -> Pod:
-    return make_pod(name, cpu, memory, **({"node_name": node, "phase": "Running"} | changes))
-
-
-def server(cpu: int = 0, memory: int = 0, pods: int = 0) -> Node:
-    """A control-plane node that has no free space unless the test gives it some."""
-    return Node(
-        "k3d-demo-server-0",
-        Resources(cpu, memory, pods),
-        labels={"node-role.kubernetes.io/control-plane": "true"},
+def running(
+        name: str,
+        node: str,
+        cpu: int = 100,
+        memory: int = 0,
+        **changes: Any,
+) -> Pod:
+    return make_pod(
+        name,
+        cpu,
+        memory,
+        **({'node_name': node, 'phase': 'Running'} | changes),
     )
 
 
-def managed(name: str, allocatable: Resources = TEMPLATE, **changes: Any) -> Node:
-    return Node(name, allocatable, labels={MANAGED_LABEL: "true"}, **changes)
+def server(cpu: int = 0, memory: int = 0, pods: int = 0) -> Node:
+    """A control-plane node without free space by default."""
+    return Node(
+        'k3d-demo-server-0',
+        Resources(cpu, memory, pods),
+        labels={'node-role.kubernetes.io/control-plane': 'true'},
+    )
+
+
+def managed(
+        name: str, allocatable: Resources = TEMPLATE, **changes: Any) -> Node:
+    return Node(name, allocatable, labels={MANAGED_LABEL: 'true'}, **changes)
 
 
 class Clock:
@@ -83,7 +96,10 @@ class Clock:
 
 
 class FakeCluster:
-    """Kubernetes API and node provider in one object, so that call order is visible."""
+    """Kubernetes API and node provider in one object.
+
+    This makes the order of calls visible.
+    """
 
     def __init__(self, clock: Clock) -> None:
         self.clock = clock
@@ -99,41 +115,50 @@ class FakeCluster:
     def add_node(self, node: Node, age: float = 10_000) -> None:
         self.nodes[node.name] = node
         if node.has_managed_label:
-            self.instances[node.name] = Instance(node.name, self.clock.now - age)
+            self.instances[node.name] = Instance(
+                node.name, self.clock.now - age)
 
     def add_pods(self, *pods: Pod) -> None:
-        self.pods |= {pod.uid: pod for pod in pods}
+        self.pods |= {
+            pod.uid: pod
+            for pod in pods
+        }
 
     def _fail(self, method: str) -> None:
         if method in self.errors:
             raise self.errors[method]
 
-    def _mutate(self, method: str, target: str = "") -> None:
-        self.calls.append(f"{method} {target}".strip())
+    def _mutate(self, method: str, target: str = '') -> None:
+        self.calls.append(f'{method} {target}'.strip())
         self._fail(method)
 
     # KubeApi
 
     def list_nodes(self) -> list[Node]:
-        self._fail("list_nodes")
+        self._fail('list_nodes')
         return list(self.nodes.values())
 
     def list_pods(self, node_name: str | None = None) -> list[Pod]:
-        self._fail("list_pods")
-        return [p for p in self.pods.values() if node_name in (None, p.node_name)]
+        self._fail('list_pods')
+        return [
+            p for p in self.pods.values() if node_name in (None, p.node_name)
+        ]
 
     def cordon(self, node_name: str) -> None:
-        self._mutate("cordon", node_name)
+        self._mutate('cordon', node_name)
         self.nodes[node_name] = replace(
-            self.nodes[node_name], unschedulable=True, annotations={CORDON_ANNOTATION: "true"}
+            self.nodes[node_name],
+            unschedulable=True,
+            annotations={CORDON_ANNOTATION: 'true'},
         )
 
     def uncordon(self, node_name: str) -> None:
-        self._mutate("uncordon", node_name)
-        self.nodes[node_name] = replace(self.nodes[node_name], unschedulable=False, annotations={})
+        self._mutate('uncordon', node_name)
+        self.nodes[node_name] = replace(
+            self.nodes[node_name], unschedulable=False, annotations={})
 
     def evict(self, pod: Pod) -> bool:
-        self._mutate("evict", pod.name)
+        self._mutate('evict', pod.name)
         if self.refused_evictions > 0:
             self.refused_evictions -= 1
             return False
@@ -141,30 +166,30 @@ class FakeCluster:
         return True
 
     def delete_node(self, node_name: str) -> None:
-        self._mutate("delete_node", node_name)
+        self._mutate('delete_node', node_name)
         self.nodes.pop(node_name, None)
 
     # NodeProvider
 
     def list_instances(self) -> list[Instance]:
-        self._fail("list_instances")
+        self._fail('list_instances')
         return list(self.instances.values())
 
     def create_instance(self) -> str:
-        self._mutate("create_instance")
+        self._mutate('create_instance')
         self.created += 1
-        name = f"new-{self.created}"
+        name = f'new-{self.created}'
         self.instances[name] = Instance(name, self.clock.now)
         if self.join_immediately:
             self.nodes[name] = managed(name)
         return name
 
     def delete_instance(self, name: str) -> None:
-        self._mutate("delete_instance", name)
+        self._mutate('delete_instance', name)
         del self.instances[name]
 
     def owns_name(self, name: str) -> bool:
-        return name.startswith(("new-", "node-"))
+        return name.startswith(('new-', 'node-'))
 
     def check_cluster(self, node_names: Collection[str]) -> None: ...
 
@@ -198,7 +223,7 @@ class World:
         return self.autoscaler.run_once()
 
     def loop_until_unneeded(self) -> bool:
-        """Start the timers, wait until every low-utilisation node is removable, and loop."""
+        """Loop until idle nodes are removable, then loop again."""
         self.loop()
         return self.loop(after=self.config.unneeded_time)
 

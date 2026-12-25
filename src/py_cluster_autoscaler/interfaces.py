@@ -16,12 +16,15 @@ class ProviderError(Exception):
 
 
 class DeletionUnconfirmedError(ProviderError):
-    """Deletion was requested, but the provider could not say whether it happened."""
+    """Deletion was requested, but its result is not known."""
 
 
 @dataclass(frozen=True)
 class Instance:
-    """A machine owned by the autoscaler. Its name equals the Kubernetes node name."""
+    """A machine owned by the autoscaler.
+
+    Its name equals the Kubernetes node name.
+    """
 
     name: str
     created: float  # Unix time
@@ -29,7 +32,7 @@ class Instance:
 
 class NodeProvider(Protocol):
     def list_instances(self) -> list[Instance]:
-        """Return managed instances, including ones that are broken or still starting."""
+        """Return managed instances, also broken and starting ones."""
 
     def create_instance(self) -> str:
         """Create one instance and return its name."""
@@ -38,10 +41,13 @@ class NodeProvider(Protocol):
         """Delete a managed instance and confirm that it is gone."""
 
     def owns_name(self, name: str) -> bool:
-        """Tell whether the name matches the naming scheme of managed instances."""
+        """Tell whether the name looks like a managed instance."""
 
     def check_cluster(self, node_names: Collection[str]) -> None:
-        """Raise ProviderError unless these Kubernetes nodes belong to the provider's cluster."""
+        """Check that these nodes belong to the provider's cluster.
+
+        Raise ProviderError if they do not.
+        """
 
 
 class KubeApi(Protocol):
@@ -50,13 +56,16 @@ class KubeApi(Protocol):
     def list_pods(self, node_name: str | None = None) -> list[Pod]: ...
 
     def cordon(self, node_name: str) -> None:
-        """Make the node unschedulable and mark that the autoscaler did it."""
+        """Make the node unschedulable and mark it as our cordon."""
 
     def uncordon(self, node_name: str) -> None:
         """Undo cordon() and remove the mark."""
 
     def evict(self, pod: Pod) -> bool:
-        """Ask for eviction. Return False if it is refused for now, for example by a PDB."""
+        """Ask for eviction.
+
+        Return False if it is refused for now, for example by a PDB.
+        """
 
     def delete_node(self, node_name: str) -> None:
         """Delete the Node object; a missing one is not an error."""

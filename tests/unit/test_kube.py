@@ -12,7 +12,10 @@ from py_cluster_autoscaler.kube import KubeClient
 
 
 class FakeApi:
-    """Stands in for CoreV1Api. Any method not defined here, such as a pod delete, fails."""
+    """Stands in for CoreV1Api.
+
+    Any method not defined here, such as a pod delete, fails.
+    """
 
     def __init__(self, error: Exception | None = None) -> None:
         self.error = error
@@ -24,70 +27,78 @@ class FakeApi:
             raise self.error
 
     def list_pod_for_all_namespaces(self, **options: Any) -> SimpleNamespace:
-        self._record("list_pods", options.get("field_selector"))
-        return SimpleNamespace(data=json.dumps({"items": []}))
+        self._record('list_pods', options.get('field_selector'))
+        return SimpleNamespace(data=json.dumps({'items': []}))
 
     def patch_node(self, name: str, body: Any, **_: Any) -> None:
-        self._record("patch", name, body)
+        self._record('patch', name, body)
 
     def delete_node(self, name: str, **_: Any) -> None:
-        self._record("delete", name)
+        self._record('delete', name)
 
     def create_namespaced_pod_eviction(
-        self, name: str, namespace: str, body: Any, **_: Any
-    ) -> None:
-        self._record("evict", name, namespace, body)
+            self, name: str, namespace: str, body: Any, **_: Any) -> None:
+        self._record('evict', name, namespace, body)
 
 
 def test_cordon_and_uncordon_are_single_patches() -> None:
     api = FakeApi()
-    KubeClient(api).cordon("n")
-    KubeClient(api).uncordon("n")
-    annotation = "py-cluster-autoscaler/cordoned"
+    KubeClient(api).cordon('n')
+    KubeClient(api).uncordon('n')
+    annotation = 'py-cluster-autoscaler/cordoned'
     assert api.calls == [
         (
-            "patch",
-            "n",
-            {"metadata": {"annotations": {annotation: "true"}}, "spec": {"unschedulable": True}},
+            'patch',
+            'n',
+            {
+                'metadata': {'annotations': {annotation: 'true'}},
+                'spec': {'unschedulable': True},
+            },
         ),
         (
-            "patch",
-            "n",
-            {"metadata": {"annotations": {annotation: None}}, "spec": {"unschedulable": None}},
+            'patch',
+            'n',
+            {
+                'metadata': {'annotations': {annotation: None}},
+                'spec': {'unschedulable': None},
+            },
         ),
     ]
 
 
 def test_eviction_uses_policy_v1_and_the_pod_uid() -> None:
     api = FakeApi()
-    assert KubeClient(api).evict(make_pod("web"))
+    assert KubeClient(api).evict(make_pod('web'))
     [(_, name, namespace, body)] = api.calls
-    assert (name, namespace) == ("web", "default")
-    assert (body["apiVersion"], body["kind"]) == ("policy/v1", "Eviction")
-    assert body["deleteOptions"] == {"preconditions": {"uid": "uid-web"}}
+    assert (name, namespace) == ('web', 'default')
+    assert (body['apiVersion'], body['kind']) == ('policy/v1', 'Eviction')
+    assert body['deleteOptions'] == {'preconditions': {'uid': 'uid-web'}}
 
 
-@pytest.mark.parametrize(("status", "result"), [(429, False), (404, True), (409, True)])
+@pytest.mark.parametrize(
+    ('status', 'result'), [(429, False), (404, True), (409, True)])
 def test_expected_eviction_errors(status: int, result: bool) -> None:
     api = FakeApi(client.ApiException(status=status))
-    assert KubeClient(api).evict(make_pod("web")) is result
+    assert KubeClient(api).evict(make_pod('web')) is result
 
 
 def test_other_errors_become_kube_errors() -> None:
-    with pytest.raises(KubeError, match="500"):
-        KubeClient(FakeApi(client.ApiException(status=500))).evict(make_pod("web"))
-    with pytest.raises(KubeError, match="unreachable"):
-        KubeClient(FakeApi(urllib3.exceptions.HTTPError("refused"))).list_pods()
+    with pytest.raises(KubeError, match='500'):
+        KubeClient(FakeApi(client.ApiException(status=500))).evict(
+            make_pod('web'))
+    with pytest.raises(KubeError, match='unreachable'):
+        KubeClient(
+            FakeApi(urllib3.exceptions.HTTPError('refused'))).list_pods()
 
 
 def test_deleting_a_missing_node_is_fine() -> None:
-    KubeClient(FakeApi(client.ApiException(status=404))).delete_node("n")
+    KubeClient(FakeApi(client.ApiException(status=404))).delete_node('n')
     with pytest.raises(KubeError):
-        KubeClient(FakeApi(client.ApiException(status=403))).delete_node("n")
+        KubeClient(FakeApi(client.ApiException(status=403))).delete_node('n')
 
 
 def test_pods_can_be_listed_by_node() -> None:
     api = FakeApi()
-    KubeClient(api).list_pods("n")
+    KubeClient(api).list_pods('n')
     KubeClient(api).list_pods()
-    assert api.calls == [("list_pods", "spec.nodeName=n"), ("list_pods", None)]
+    assert api.calls == [('list_pods', 'spec.nodeName=n'), ('list_pods', None)]
