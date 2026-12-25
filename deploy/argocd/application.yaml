@@ -1,5 +1,5 @@
 # Local demo only: expects the pca-demo cluster with the Docker socket and an imported image,
-# see README.md.
+# see README.ru.md.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:

@@ -3,7 +3,7 @@ image:
   tag: ""  # defaults to appVersion
   pullPolicy: IfNotPresent
 
-# The autoscaler's configuration file, see the table in README.md.
+# The autoscaler's configuration file, see the table in README.ru.md.
 config:
   provider: k3d
   min_nodes: 0

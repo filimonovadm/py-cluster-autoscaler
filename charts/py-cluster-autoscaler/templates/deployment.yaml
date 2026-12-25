@@ -1,5 +1,5 @@
 {{- if and (eq .Values.config.provider "k3d") (not .Values.dockerSocket.enabled) }}
-{{- fail "The k3d provider needs the Docker socket. Set dockerSocket.enabled=true only on a local demo cluster: it gives the pod root access to the host. Otherwise run the autoscaler as a host process, see README.md." }}
+{{- fail "The k3d provider needs the Docker socket. Set dockerSocket.enabled=true only on a local demo cluster: it gives the pod root access to the host. Otherwise run the autoscaler as a host process, see README.ru.md." }}
 {{- end }}
 apiVersion: apps/v1
 kind: Deployment

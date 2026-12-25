@@ -1,4 +1,4 @@
-# Values for the local demo from README.md: short timers, small nodes, access to Docker.
+# Values for the local demo from README.ru.md: short timers, small nodes, access to Docker.
 image:
   tag: dev
   pullPolicy: Never
