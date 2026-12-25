@@ -1,5 +1,7 @@
 # py-cluster-autoscaler
 
+[![CI](https://github.com/filimonovadm/py-cluster-autoscaler/actions/workflows/ci.yml/badge.svg)](https://github.com/filimonovadm/py-cluster-autoscaler/actions/workflows/ci.yml)
+
 Небольшой cluster autoscaler для Kubernetes на Python. Добавляет ноды, когда поды не помещаются в кластер, и убирает лишние, когда их поды можно перенести на другие.
 
 > **Это учебный проект, а не замена Cluster Autoscaler или Karpenter.** Он показывает, как устроено масштабирование нод: расчёт по requests, безопасный drain, лимиты и паузы. Работает с одним провайдером — локальным [k3d](https://k3d.io).
@@ -214,7 +216,7 @@ make test-integration-helm  # образ, чарт и autoscaler внутри k3
 
 ## Что проверено, а что нет
 
-- Локально всё запускалось на macOS (arm64) с Docker Desktop, k3d 5.9.0 и k3s 1.36. На Linux и amd64 проект не запускался.
+- Локально всё запускалось на macOS (arm64) с Docker Desktop, k3d 5.9.0 и k3s 1.36. На Linux (amd64) в CI проходят линтеры и unit-тесты, собирается и сканируется образ. Сам autoscaler с k3d там не запускался.
 - Только unit-тестами, без живого кластера, проверены:
   - упаковка по CPU и памяти (ноды k3d показывают ресурсы всего хоста, поэтому на кластере ограничивалось число подов);
   - ошибки создания и ноды, которые так и не вошли в кластер;
@@ -222,7 +224,7 @@ make test-integration-helm  # образ, чарт и autoscaler внутри k3
   - неудачное или неподтверждённое удаление контейнера и очистка оставшихся объектов `Node`;
   - ошибки Kubernetes API и k3d во время drain.
 - Удаление нод на живом кластере проверено только в режиме процесса на хосте, не из пода.
-- Workflow GitHub Actions проверен только `actionlint` и unit-тестом. **На GitHub он ни разу не выполнялся.**
+- Интеграционные тесты в GitHub Actions не входят, они запускаются только локально.
 - Манифест [Argo CD Application](deploy/argocd/application.yaml) проверен только unit-тестом. **Синхронизация не выполнялась.**
 
 ## Ограничения
