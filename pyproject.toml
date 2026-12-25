@@ -3,6 +3,7 @@ name = "py-cluster-autoscaler"
 version = "0.1.0"
 description = "Educational Kubernetes cluster autoscaler with a k3d node provider"
 requires-python = ">=3.14"
+license = "MIT"
 dependencies = [
     "kubernetes>=37.0.3,<38",
     "prometheus-client>=0.23",

@@ -6,6 +6,10 @@
 
 > **Это учебный проект, а не замена Cluster Autoscaler или Karpenter.** Он показывает, как устроено масштабирование нод: расчёт по requests, безопасный drain, лимиты и паузы. Работает с одним провайдером — локальным [k3d](https://k3d.io).
 
+![Демо: 12 подов ждут места, autoscaler добавляет две ноды, а после снижения нагрузки удаляет их](docs/demo.gif)
+
+Это запись [examples/demo.sh](examples/demo.sh) на настоящем кластере k3d. Весь цикл занял около полутора минут, паузы в записи сокращены.
+
 ## Архитектура
 
 ```mermaid
@@ -118,11 +122,15 @@ kubectl scale deployment load --replicas=1
 curl -s localhost:8080/metrics | grep ^pca_
 ```
 
+То же самое одной командой, как в записи выше: `./examples/demo.sh`. Перед запуском остановите autoscaler и удалите `load`.
+
 Удалить кластер:
 
 ```bash
-k3d cluster delete pca-demo
+KUBECONFIG="$PWD/.tmp/pca-demo.kubeconfig" k3d cluster delete pca-demo
 ```
+
+`KUBECONFIG` здесь обязателен: без него k3d перезапишет `~/.kube/config`.
 
 ### Режим 2: Helm внутри кластера
 
@@ -154,6 +162,29 @@ kubectl -n autoscaler logs deploy/py-cluster-autoscaler -f
 На Linux добавьте `--set dockerSocket.groupId=$(stat -c %g /var/run/docker.sock)`. Значение по умолчанию `0` подходит для Docker Desktop.
 
 Контейнер работает не от root, с файловой системой только для чтения и без capabilities. ClusterRole разрешает только `get/list/patch/delete` для нод, `get/list` для подов и `create` для `pods/eviction`.
+
+### Режим 2 через Argo CD
+
+[deploy/argocd/application.yaml](deploy/argocd/application.yaml) ставит тот же чарт прямо из этого репозитория. Подготовка как в режиме 2, до `helm install`, с двумя отличиями: вместо Helm в кластер ставится Argo CD, а лимит подов на сервере нужен больше, например `max-pods=12`, иначе Argo CD займёт все места.
+
+```bash
+kubectl create namespace argocd
+kubectl apply --server-side -n argocd \
+  -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/core-install.yaml
+kubectl apply -f - <<EOF
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata: {name: default, namespace: argocd}
+spec:
+  sourceRepos: ["*"]
+  destinations: [{namespace: "*", server: "*"}]
+  clusterResourceWhitelist: [{group: "*", kind: "*"}]
+EOF
+kubectl apply -f deploy/argocd/application.yaml
+kubectl -n argocd get application py-cluster-autoscaler --watch
+```
+
+`core-install.yaml` — минимальная установка без веб-интерфейса. Проект `default` обычно создаёт argocd-server, которого здесь нет, поэтому он создаётся вручную.
 
 ## Конфигурация
 
@@ -223,9 +254,9 @@ make test-integration-helm  # образ, чарт и autoscaler внутри k3
   - восстановление после падения посреди drain;
   - неудачное или неподтверждённое удаление контейнера и очистка оставшихся объектов `Node`;
   - ошибки Kubernetes API и k3d во время drain.
-- Удаление нод на живом кластере проверено только в режиме процесса на хосте, не из пода.
+- Удаление нод из пода проверено на живом кластере вручную. Автоматический тест есть только для режима процесса на хосте.
 - Интеграционные тесты в GitHub Actions не входят, они запускаются только локально.
-- Манифест [Argo CD Application](deploy/argocd/application.yaml) проверен только unit-тестом. **Синхронизация не выполнялась.**
+- Argo CD проверен вручную на локальном k3d (v3.6.7, `core-install`): синхронизация из GitHub, self-heal после ручного изменения Deployment, добавление и удаление нод. Полная установка из `install.yaml` не проверялась.
 
 ## Ограничения
 
@@ -264,3 +295,7 @@ make test-integration-helm  # образ, чарт и autoscaler внутри k3
 - На Linux нужно указать группу socket в `dockerSocket.groupId`.
 - k3d создаёт ноду копированием существующей. Если socket подключён к серверу, он окажется и во всех новых нодах.
 - Агент, добавленный вручную, может унаследовать метку `py-cluster-autoscaler/managed`. Обычно autoscaler его не трогает, потому что имя не подходит под шаблон. Но агент с меткой и именем вида `k3d-<cluster>-<pool>-<id>-0`, где `<id>` — любые строчные латинские буквы и цифры, считается управляемым и может быть удалён.
+
+## Лицензия
+
+[MIT](LICENSE)
