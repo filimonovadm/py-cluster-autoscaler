@@ -223,7 +223,7 @@ make test-integration-helm  # образ, чарт и autoscaler внутри k3
   - ошибки Kubernetes API и k3d во время drain.
 - Удаление нод на живом кластере проверено только в режиме процесса на хосте, не из пода.
 - Workflow GitHub Actions проверен только `actionlint` и unit-тестом. **На GitHub он ни разу не выполнялся.**
-- Манифест [Argo CD Application](deploy/argocd/application.yaml) проверен только unit-тестом. **Синхронизация не выполнялась**, `repoURL` в нём — заглушка.
+- Манифест [Argo CD Application](deploy/argocd/application.yaml) проверен только unit-тестом. **Синхронизация не выполнялась.**
 
 ## Ограничения
 

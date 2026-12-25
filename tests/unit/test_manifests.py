@@ -145,7 +145,7 @@ def test_argocd_application() -> None:
     assert spec["destination"]["server"] and spec["destination"]["namespace"]
 
     source = spec["source"]
-    assert "example.com" in source["repoURL"] and "CHANGE-ME" in source["repoURL"]
+    assert source["repoURL"] == "https://github.com/filimonovadm/py-cluster-autoscaler.git"
     assert source["targetRevision"]
     chart = REPO / source["path"]
     assert (chart / "Chart.yaml").is_file()
