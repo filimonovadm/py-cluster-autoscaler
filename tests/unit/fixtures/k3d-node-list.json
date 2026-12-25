@@ -1,0 +1,192 @@
+[
+  {
+    "name": "k3d-demo-pca-abc123-0",
+    "role": "agent",
+    "image": "sha256:edad48e12bf81c3a09ac1c05c0c0ffaaa22145980b989d6fae84543a76b83657",
+    "volumes": [
+      "/var/run/docker.sock:/var/run/docker.sock",
+      "k3d-demo-images:/k3d/images"
+    ],
+    "env": [
+      "K3S_TOKEN=dummy-token",
+      "K3S_KUBECONFIG_OUTPUT=/output/kubeconfig.yaml",
+      "PATH=/var/lib/rancher/k3s/data/cni:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/bin/aux",
+      "CRI_CONFIG_FILE=/var/lib/rancher/k3s/agent/etc/crictl.yaml",
+      "K3S_URL=https://k3d-demo-server-0:6443",
+      "K3S_KUBECONFIG_OUTPUT=/output/kubeconfig.yaml"
+    ],
+    "Cmd": [
+      "agent",
+      "--kubelet-arg=max-pods=4",
+      "--node-label",
+      "py-cluster-autoscaler/managed=true"
+    ],
+    "restart": true,
+    "created": "2026-12-24T21:54:35.984692004Z",
+    "runtimeLabels": {
+      "k3d.cluster": "demo",
+      "k3d.cluster.imageVolume": "k3d-demo-images",
+      "k3d.cluster.network": "k3d-demo",
+      "k3d.cluster.network.external": "false",
+      "k3d.cluster.network.id": "8ad43ba63f48f92d0af2d4a3ce5cebd9a0585ac7e6b4950c36d4e3925fd07597",
+      "k3d.cluster.network.iprange": "172.18.0.0/16",
+      "k3d.cluster.token": "dummy-token",
+      "k3d.cluster.url": "https://k3d-demo-server-0:6443",
+      "k3d.role": "agent",
+      "k3d.server.api.host": "0.0.0.0",
+      "k3d.server.api.hostIP": "0.0.0.0",
+      "k3d.server.api.port": "53445",
+      "k3d.server.loadbalancer": "",
+      "k3d.version": "v5.9.0"
+    },
+    "Networks": [
+      "k3d-demo"
+    ],
+    "ExtraHosts": null,
+    "serverOpts": {
+      "kubeAPI": {
+        "Port": "",
+        "Binding": {
+          "HostIp": "0.0.0.0",
+          "HostPort": "53445"
+        },
+        "host": "0.0.0.0"
+      }
+    },
+    "agentOpts": {},
+    "GPURequest": "",
+    "Memory": "",
+    "State": {
+      "Running": true,
+      "Status": "running",
+      "Started": ""
+    },
+    "IP": {
+      "IP": "172.18.0.4",
+      "Static": false
+    },
+    "K3dEntrypoint": false
+  },
+  {
+    "name": "k3d-demo-server-0",
+    "role": "server",
+    "image": "sha256:edad48e12bf81c3a09ac1c05c0c0ffaaa22145980b989d6fae84543a76b83657",
+    "volumes": [
+      "/var/run/docker.sock:/var/run/docker.sock",
+      "k3d-demo-images:/k3d/images"
+    ],
+    "env": [
+      "K3S_TOKEN=dummy-token",
+      "K3S_KUBECONFIG_OUTPUT=/output/kubeconfig.yaml",
+      "PATH=/var/lib/rancher/k3s/data/cni:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/bin/aux",
+      "CRI_CONFIG_FILE=/var/lib/rancher/k3s/agent/etc/crictl.yaml"
+    ],
+    "Cmd": [
+      "server",
+      "--disable=traefik,servicelb,metrics-server",
+      "--kubelet-arg=max-pods=6",
+      "--tls-san",
+      "0.0.0.0"
+    ],
+    "portMappings": {
+      "6443/tcp": [
+        {
+          "HostIp": "0.0.0.0",
+          "HostPort": "53445"
+        }
+      ]
+    },
+    "restart": true,
+    "created": "2026-12-24T21:54:25.898153833Z",
+    "runtimeLabels": {
+      "k3d.cluster": "demo",
+      "k3d.cluster.imageVolume": "k3d-demo-images",
+      "k3d.cluster.network": "k3d-demo",
+      "k3d.cluster.network.external": "false",
+      "k3d.cluster.network.id": "8ad43ba63f48f92d0af2d4a3ce5cebd9a0585ac7e6b4950c36d4e3925fd07597",
+      "k3d.cluster.network.iprange": "172.18.0.0/16",
+      "k3d.cluster.token": "dummy-token",
+      "k3d.cluster.url": "https://k3d-demo-server-0:6443",
+      "k3d.role": "server",
+      "k3d.server.api.host": "0.0.0.0",
+      "k3d.server.api.hostIP": "0.0.0.0",
+      "k3d.server.api.port": "53445",
+      "k3d.server.loadbalancer": "",
+      "k3d.version": "v5.9.0"
+    },
+    "Networks": [
+      "k3d-demo"
+    ],
+    "ExtraHosts": null,
+    "serverOpts": {
+      "kubeAPI": {
+        "Port": "",
+        "Binding": {
+          "HostIp": "0.0.0.0",
+          "HostPort": "53445"
+        },
+        "host": "0.0.0.0"
+      }
+    },
+    "agentOpts": {},
+    "GPURequest": "",
+    "Memory": "",
+    "State": {
+      "Running": true,
+      "Status": "running",
+      "Started": ""
+    },
+    "IP": {
+      "IP": "172.18.0.3",
+      "Static": false
+    },
+    "K3dEntrypoint": false
+  },
+  {
+    "name": "k3d-demo-tools",
+    "image": "sha256:c57abce697e66feeb826922718738fe186b47779312d49d4e51e6fb9b8a6f34d",
+    "volumes": [
+      "k3d-demo-images:/k3d/images",
+      "/run/host-services/docker.proxy.sock:/var/run/docker.sock"
+    ],
+    "env": [
+      "K3S_KUBECONFIG_OUTPUT=/output/kubeconfig.yaml",
+      "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+      "noop"
+    ],
+    "created": "2026-12-24T21:54:34.800307462Z",
+    "runtimeLabels": {
+      "k3d.cluster": "demo",
+      "k3d.role": "noRole",
+      "k3d.version": "v5.9.0"
+    },
+    "Networks": [
+      "k3d-demo"
+    ],
+    "ExtraHosts": null,
+    "serverOpts": {
+      "kubeAPI": {
+        "Port": "",
+        "Binding": {
+          "HostIp": "",
+          "HostPort": ""
+        }
+      }
+    },
+    "agentOpts": {},
+    "GPURequest": "",
+    "Memory": "",
+    "State": {
+      "Running": true,
+      "Status": "running",
+      "Started": ""
+    },
+    "IP": {
+      "IP": "",
+      "Static": false
+    },
+    "K3dEntrypoint": false
+  }
+]

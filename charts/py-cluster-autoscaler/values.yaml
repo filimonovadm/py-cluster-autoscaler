@@ -1,0 +1,48 @@
+image:
+  repository: py-cluster-autoscaler
+  tag: ""  # defaults to appVersion
+  pullPolicy: IfNotPresent
+
+# The autoscaler's configuration file, see the table in README.md.
+config:
+  provider: k3d
+  min_nodes: 0
+  max_nodes: 3
+  loop_interval: 10
+  scale_up_cooldown: 30
+  scale_down_cooldown: 300
+  unneeded_time: 300
+  utilization_threshold: 0.5
+  provisioning_timeout: 180
+  drain_timeout: 120
+  metrics_port: 8080
+  dry_run: false
+  # Allocatable resources of a new node.
+  node_template:
+    cpu: "2"
+    memory: 2Gi
+    pods: 110
+  k3d:
+    cluster: pca-demo
+    pool: pca
+    k3s_args: []
+    command_timeout: 120
+
+# DANGER: access to the Docker socket equals root access to the host. For local demos only.
+# The k3d provider cannot work without it. The k3d server must have been created with
+# --volume /var/run/docker.sock:/var/run/docker.sock@server:0
+dockerSocket:
+  enabled: false
+  path: /var/run/docker.sock
+  # Group that owns the socket: 0 on Docker Desktop, on Linux see `stat -c %g /var/run/docker.sock`.
+  groupId: 0
+  # The socket is mounted into the server node, so the pod has to run there.
+  nodeSelector:
+    node-role.kubernetes.io/control-plane: "true"
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 96Mi
+  limits:
+    memory: 256Mi

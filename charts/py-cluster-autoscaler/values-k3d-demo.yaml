@@ -1,0 +1,20 @@
+# Values for the local demo from README.md: short timers, small nodes, access to Docker.
+image:
+  tag: dev
+  pullPolicy: Never
+
+dockerSocket:
+  enabled: true
+
+config:
+  loop_interval: 5
+  scale_up_cooldown: 15
+  scale_down_cooldown: 30
+  unneeded_time: 30
+  drain_timeout: 60
+  node_template:
+    pods: 5
+  k3d:
+    cluster: pca-demo
+    k3s_args:
+      - --kubelet-arg=max-pods=5

@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+dist/
+# Kubeconfigs, image tarballs and scan reports created by make targets
+.tmp/

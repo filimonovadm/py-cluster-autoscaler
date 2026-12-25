@@ -1,0 +1,11 @@
+py-cluster-autoscaler is installed for the k3d cluster "{{ .Values.config.k3d.cluster }}".
+{{- if .Values.dockerSocket.enabled }}
+
+WARNING: the pod has access to the Docker socket, which equals root access to the host.
+Use this mode only for a local demo.
+{{- end }}
+
+Logs:
+  kubectl -n {{ .Release.Namespace }} logs deploy/{{ include "pca.name" . }} -f
+Metrics:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "pca.name" . }}-metrics {{ .Values.config.metrics_port }}

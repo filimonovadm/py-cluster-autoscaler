@@ -1,0 +1,24 @@
+# Validated only by unit tests, never synced. Replace repoURL before use.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: py-cluster-autoscaler
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://git.example.com/CHANGE-ME/py-cluster-autoscaler.git
+    targetRevision: main
+    path: charts/py-cluster-autoscaler
+    helm:
+      valueFiles:
+        - values-k3d-demo.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: py-cluster-autoscaler
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

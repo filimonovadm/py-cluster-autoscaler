@@ -1,0 +1,27 @@
+# Configuration for the quick start in README.md. All durations are in seconds.
+provider: k3d
+min_nodes: 0
+max_nodes: 3
+loop_interval: 5
+scale_up_cooldown: 15
+scale_down_cooldown: 30
+unneeded_time: 30
+utilization_threshold: 0.5
+provisioning_timeout: 120
+drain_timeout: 60
+metrics_port: 8080
+dry_run: false
+
+# Allocatable resources of a new node. k3d nodes report the capacity of the whole Docker host,
+# so for a demo the number of pods is the resource that can really be limited.
+node_template:
+  cpu: "2"
+  memory: 2Gi
+  pods: 5
+
+k3d:
+  cluster: pca-demo
+  pool: pca
+  k3s_args:
+    - --kubelet-arg=max-pods=5
+  command_timeout: 120

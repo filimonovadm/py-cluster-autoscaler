@@ -1,0 +1,51 @@
+[project]
+name = "py-cluster-autoscaler"
+version = "0.1.0"
+description = "Educational Kubernetes cluster autoscaler with a k3d node provider"
+requires-python = ">=3.14"
+dependencies = [
+    "kubernetes>=37.0.3,<38",
+    "prometheus-client>=0.23",
+    "pyyaml>=6.0.3",
+]
+
+[project.scripts]
+py-cluster-autoscaler = "py_cluster_autoscaler.cli:main"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.18",
+    "pytest>=9.0",
+    "ruff>=0.14",
+    "types-pyyaml>=6.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.4,<0.14"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
+pythonpath = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "S", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests use plain asserts and call k3d, kubectl and helm from PATH.
+"tests/**" = ["S101", "S603", "S607"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+mypy_path = ["src", "tests"]
+explicit_package_bases = true
+untyped_calls_exclude = ["kubernetes"]
+
+[[tool.mypy.overrides]]
+module = "kubernetes.*"
+ignore_missing_imports = true
