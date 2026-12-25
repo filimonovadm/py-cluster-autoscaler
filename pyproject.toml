@@ -1,7 +1,7 @@
 [project]
 name = "py-cluster-autoscaler"
 version = "0.1.0"
-description = "Educational Kubernetes cluster autoscaler with a k3d node provider"
+description = "Kubernetes cluster autoscaler with PDB-aware drain and a k3d node provider"
 requires-python = ">=3.14"
 license = "MIT"
 dependencies = [

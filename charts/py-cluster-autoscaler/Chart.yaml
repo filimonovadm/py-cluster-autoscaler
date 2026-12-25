@@ -1,6 +1,6 @@
 apiVersion: v2
 name: py-cluster-autoscaler
-description: Educational cluster autoscaler with a k3d node provider
+description: Kubernetes cluster autoscaler with PDB-aware drain and a k3d node provider
 type: application
 version: 0.1.0
 appVersion: "0.1.0"

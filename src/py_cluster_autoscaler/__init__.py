@@ -1,1 +1,1 @@
-"""Educational Kubernetes cluster autoscaler."""
+"""Kubernetes cluster autoscaler."""
